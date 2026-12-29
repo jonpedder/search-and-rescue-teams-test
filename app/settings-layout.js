@@ -38,7 +38,7 @@
   configPanel.appendChild(diagnostics);
   function diag(label, value) { return '<dt>' + label + '</dt><dd>' + value + '</dd>'; }
   function refreshDiagnostics() {
-    var cfg = window.SARSettings || {}, authState = window.__sarAuth || {}, appId = localStorage.getItem("sar.oauth.appId") || cfg.OAUTH_CLIENT_ID || "Not configured";
+    var cfg = window.SARSettings || {}, authState = window.__sarAuth || {}, appId = localStorage.getItem("search-and-rescue-teams-test.oauth.appId") || cfg.OAUTH_CLIENT_ID || "Not configured";
     var rows = "";
     rows += diag("Portal", "https://publicsafety.maps.arcgis.com");
     rows += diag("OAuth client ID", appId);

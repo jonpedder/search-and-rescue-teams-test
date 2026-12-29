@@ -22,7 +22,7 @@ async function openReady(page) {
 test("analysis map exposes navigation, layer, basemap, bookmark and measurement tools without blocking search", async ({ page }) => {
   await openReady(page);
   const state = await page.evaluate(() => {
-    const widgets = window.__app.analysisMapWidgets, map = document.querySelector(".analysis-map").getBoundingClientRect(), mode = document.querySelector(".map-mode").getBoundingClientRect(), terrain = document.querySelector(".sar-3d-toggle").getBoundingClientRect(), search = document.querySelector(".esri-search").getBoundingClientRect();
+    const widgets = window.__app.analysisMapWidgets, map = document.querySelector(".analysis-map").getBoundingClientRect(), mode = document.querySelector(".map-mode").getBoundingClientRect(), terrain = document.querySelector(".sar-3d-toggle").getBoundingClientRect(), search = document.querySelector("arcgis-search").getBoundingClientRect();
     return { keys: Object.keys(widgets || {}).filter(key => widgets[key]), map: { left: map.left, top: map.top, right: map.right, bottom: map.bottom }, mode: { left: mode.left, top: mode.top, right: mode.right, bottom: mode.bottom }, terrain: { left: terrain.left, top: terrain.top, right: terrain.right, bottom: terrain.bottom }, search: { left: search.left, top: search.top, right: search.right, bottom: search.bottom } };
   });
   expect(state.keys).toEqual(expect.arrayContaining(["home", "zoom", "search", "layers", "legend", "basemaps", "bookmarks", "measure"]));

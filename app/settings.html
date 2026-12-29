@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Search &amp; Rescue Settings</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 56'%3E%3Crect width='48' height='56' rx='6' fill='%23003B5C'/%3E%3Cpath d='M24 4 41 10.5v14.5c0 12-7.5 20.5-17 26C14.5 45.5 7 37 7 25V10.5Z' fill='none' stroke='%23F2A900' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://js.arcgis.com/calcite-components/3.2.1/calcite.css">
+<link rel="stylesheet" href="https://js.arcgis.com/5.0/esri/themes/dark/main.css">
 <link rel="stylesheet" href="./theme.css?v=20261121-8">
 <link rel="stylesheet" href="./resizable-panels.css?v=20261118-2">
-<script type="module" src="https://js.arcgis.com/calcite-components/3.2.1/calcite.esm.js"></script>
 <script src="./vendor/shp.min.js?v=6.2.0"></script>
-<script src="https://js.arcgis.com/4.31/"></script>
+<script type="module" src="https://js.arcgis.com/5.0/"></script>
+<script src="./arcgis-sdk.js?v=20261122-1"></script>
 <script src="./settings.js?v=20261112-1"></script>
-<script src="./coordinate-format.js?v=20261112-1"></script>
+<script src="./coordinate-format.js?v=20261122-1"></script>
 <script src="./data-import.js?v=20261121-1"></script>
 <style>
 :root{color-scheme:dark;--calcite-color-brand:#F2A900;--calcite-color-brand-hover:#FFC53D;--calcite-color-brand-press:#C98B00;--calcite-color-background:#071824;--calcite-color-foreground-1:#0C2231;--calcite-color-foreground-2:#123247;--calcite-color-foreground-3:#173D55;--calcite-color-text-1:#F4F7F9;--calcite-color-text-2:#D2DEE5;--calcite-color-text-3:#AFC3CF;--calcite-color-border-1:#527286;--calcite-color-border-2:#28495B;--calcite-color-status-danger:#D9364F;--calcite-color-status-success:#36B37E;--calcite-color-focus:#8BD3FF}
@@ -83,8 +83,9 @@ refreshReferenceData();
 render(current);selectTab(location.hash.startsWith("#help")?"help":"configuration",false);
 </script>
 <script src="./synthetic-data.js"></script>
-<script src="./settings-synthetic.js"></script>
-<script src="./reports.js?v=20261120-1"></script>
+<script src="./settings-synthetic.js?v=20261122-1"></script>
+<script src="./reports.js?v=20261122-1"></script>
+<script src="./src/teams-gate.js?v=20261230-1" data-app-name="Search &amp; Rescue" data-app-slug="search-and-rescue-teams-test" data-pages="index.html, operations.html, analysis.html, settings.html"></script>
 <script src="./auth.js"></script>
 <script src="./header-nav.js?v=20261121-5"></script>
 <script src="./help-guide.js?v=20261119-1"></script>

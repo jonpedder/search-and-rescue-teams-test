@@ -29,8 +29,9 @@
   function loadFormatter() {
     if (formatterPromise) return formatterPromise;
     const loader = new Promise((resolve, reject) => {
-      if (typeof global.require !== "function") return reject(new Error("ArcGIS coordinate formatter is unavailable."));
-      global.require(["esri/geometry/coordinateFormatter", "esri/geometry/Point"], async function (formatter, Point) {
+      const sdk = global.SARArcGIS;
+      if (!sdk || typeof sdk.load !== "function") return reject(new Error("ArcGIS coordinate formatter is unavailable."));
+      sdk.load(["@arcgis/core/geometry/coordinateFormatter.js", "@arcgis/core/geometry/Point.js"]).then(async function ([formatter, Point]) {
         try { await formatter.load(); resolve({ formatter, Point }); } catch (error) { reject(error); }
       }, reject);
     });

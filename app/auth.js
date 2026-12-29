@@ -3,9 +3,32 @@
   "use strict";
   if (document.getElementById("sarSessionArea")) return;
   var PORTAL = "https://publicsafety.maps.arcgis.com";
-  var APP_KEY = "sar.oauth.appId";
-  var LEGACY_KEY = "sar.synthetic.appId";
-  var appId = (localStorage.getItem(APP_KEY) || localStorage.getItem(LEGACY_KEY) || (window.SARSettings && window.SARSettings.OAUTH_CLIENT_ID) || "").trim();
+  var AUTH_NAMESPACE = "search-and-rescue-teams-test";
+  var APP_KEY = AUTH_NAMESPACE + ".oauth.appId";
+  var LEGACY_KEY = AUTH_NAMESPACE + ".synthetic.appId";
+  var gate = window.TeamsGate || null;
+  var hosted = !!(gate && gate.hosted);
+  var defaultAppId = (window.SARSettings && window.SARSettings.OAUTH_CLIENT_ID) || "";
+  /* Teams always uses the registered test client; a browser-local override is only honoured standalone. */
+  var appId = (hosted ? defaultAppId : (localStorage.getItem(APP_KEY) || localStorage.getItem(LEGACY_KEY) || defaultAppId)).trim();
+  function loadArcGIS(modules) {
+    if (window.$arcgis && typeof window.$arcgis.import === "function") {
+      return window.$arcgis.import(modules.map(function (m) { return "@arcgis/core/" + m + ".js"; }));
+    }
+    if (typeof window.require === "function") {
+      return new Promise(function (resolve, reject) { window.require(modules.map(function (m) { return "esri/" + m; }), function () { resolve(Array.prototype.slice.call(arguments)); }, reject); });
+    }
+    return Promise.reject(new Error("ArcGIS SDK unavailable"));
+  }
+  function whenSdkReady() {
+    return new Promise(function (resolve) {
+      var tries = 0;
+      (function poll() {
+        if ((window.$arcgis && typeof window.$arcgis.import === "function") || typeof window.require === "function" || tries++ > 100) resolve();
+        else setTimeout(poll, 50);
+      })();
+    });
+  }
   var host = document.querySelector(".status-row") || document.querySelector(".header-actions") || document.querySelector(".header .actions");
   if (!host) return;
 
@@ -30,7 +53,7 @@
   }
   function configure() {
     if (location.pathname.endsWith("/settings.html")) { document.getElementById("authAppId")?.focus(); document.getElementById("arcgisAuthCard")?.scrollIntoView({ behavior: "smooth", block: "center" }); }
-    else location.href = "./settings.html#arcgis-auth";
+    else location.href = window.TeamsGate ? TeamsGate.withAuthParams("./settings.html#arcgis-auth") : "./settings.html#arcgis-auth";
   }
 
   if (!appId) {
@@ -38,24 +61,36 @@
     button.title = "Configure an ArcGIS OAuth app ID in Settings";
     button.onclick = configure;
     publish();
-  } else if (typeof window.require !== "function") {
-    signedOut("ArcGIS SDK unavailable");
-    button.disabled = true;
+    if (hosted) gate.signedOut("This Teams tab has no ArcGIS OAuth client configured.");
   } else {
-    require(["esri/identity/OAuthInfo", "esri/identity/IdentityManager", "esri/portal/Portal"], function (OAuthInfo, IdentityManager, Portal) {
+    whenSdkReady().then(function () {
+      return loadArcGIS(["identity/OAuthInfo", "identity/IdentityManager", "portal/Portal"]);
+    }).then(function (modules) {
+      var OAuthInfo = modules[0], IdentityManager = modules[1], Portal = modules[2];
       var callback = location.origin + location.pathname.replace(/[^/]*$/, "") + "oauth-callback.html";
-      var oauthInfo = new OAuthInfo({ appId: appId, portalUrl: PORTAL, popup: false, flowType: "implicit", popupCallbackUrl: callback });
+      var oauthInfo = new OAuthInfo({ appId: appId, portalUrl: PORTAL, popup: false, popupCallbackUrl: callback, authNamespace: AUTH_NAMESPACE });
       IdentityManager.registerOAuthInfos([oauthInfo]);
-      async function loadUser() { var portal = new Portal({ url: PORTAL, authMode: "immediate" }); await portal.load(); signedIn(portal); }
+      state.IdentityManager = IdentityManager;
+      async function loadUser() { var portal = new Portal({ url: PORTAL, authMode: "immediate" }); await portal.load(); signedIn(portal); if (hosted) gate.signedIn(); }
+      async function retryHosted() { await IdentityManager.getCredential(PORTAL + "/sharing"); location.reload(); }
       button.onclick = async function () {
-        if (state.user) { IdentityManager.destroyCredentials(); signedOut(); location.reload(); return; }
+        if (state.user) {
+          if (hosted) { gate.requestSignOut(); return; }
+          IdentityManager.destroyCredentials(); signedOut(); location.reload(); return;
+        }
         button.loading = true;
         try { await IdentityManager.getCredential(PORTAL + "/sharing"); await loadUser(); }
         catch (error) { signedOut(); if (!/cancel/i.test(error && error.message || "")) alert("ArcGIS sign-in was not completed: " + (error.message || error)); }
         finally { button.loading = false; }
       };
-      IdentityManager.checkSignInStatus(PORTAL + "/sharing").then(loadUser).catch(function () { signedOut(); });
-      state.IdentityManager = IdentityManager;
+      IdentityManager.checkSignInStatus(PORTAL + "/sharing").then(loadUser).catch(function () {
+        signedOut();
+        if (hosted) gate.signedOut("", retryHosted);
+      });
+    }).catch(function (error) {
+      signedOut("ArcGIS SDK unavailable");
+      button.disabled = true;
+      if (hosted) gate.signedOut((error && error.message) || "ArcGIS SDK unavailable");
     });
   }
 

@@ -73,12 +73,16 @@
       description.textContent = centerUtm ? "Map center UTM zone " + centerUtm.zone + centerUtm.hemisphere + ", easting " + label(centerUtm.easting) + " metres, northing " + label(centerUtm.northing) + " metres." : "UTM coordinates are unavailable outside the supported latitude range.";
     }
     function schedule() { if (!frame) frame = requestAnimationFrame(render); }
-    if (view.watch) {
-      handles.push(view.watch("stationary", function (stationary) { if (stationary) schedule(); }));
-      handles.push(view.watch("size", schedule));
+    var destroyed = false;
+    function watchView(reactiveUtils) {
+      if (destroyed || !reactiveUtils) return;
+      handles.push(reactiveUtils.watch(function () { return view.stationary; }, function (stationary) { if (stationary) schedule(); }));
+      handles.push(reactiveUtils.watch(function () { return [view.width, view.height]; }, schedule));
     }
+    if (options.reactiveUtils) watchView(options.reactiveUtils);
+    else if (global.SARArcGIS) global.SARArcGIS.load("@arcgis/core/core/reactiveUtils.js").then(watchView).catch(function (error) { console.warn("UTM scale map watchers are unavailable.", error); });
     view.when(schedule);
-    return { element: root, update: schedule, destroy: function () { if (frame) cancelAnimationFrame(frame); handles.forEach(function (handle) { handle.remove(); }); root.remove(); } };
+    return { element: root, update: schedule, destroy: function () { destroyed = true; if (frame) cancelAnimationFrame(frame); handles.forEach(function (handle) { handle.remove(); }); root.remove(); } };
   }
 
   global.SARUtmScale = { toUtm: toUtm, zoneFor: zoneFor, attach: attach, label: label };

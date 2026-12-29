@@ -12,18 +12,22 @@ for (const [name, html, key] of [
   ["Planning", planning, "sar.bookmarks.planning.v1"],
   ["Operations", operations, "sar.bookmarks.operations.v1"]
 ]) {
-  assert.match(html, /esri\/widgets\/Bookmarks/ , `${name} loads the ArcGIS Bookmarks module`);
-  assert.match(html, /esri\/webmap\/Bookmark/, `${name} loads the ArcGIS Bookmark class`);
+  assert.match(html, /https:\/\/js\.arcgis\.com\/5\.0\//, `${name} loads the ArcGIS Maps SDK 5.0 components`);
+  assert.doesNotMatch(html, /esri\/widgets\/Bookmarks/, `${name} no longer loads the deprecated Bookmarks widget`);
+  assert.match(html, /@arcgis\/core\/webmap\/Bookmark\.js/, `${name} loads the ArcGIS Bookmark class`);
   assert.match(html, /SARBookmarks\.init\(/, `${name} initializes persistent bookmarks`);
   assert.ok(html.includes(`storageKey:"${key}"`), `${name} uses its scoped localStorage key`);
-  assert.match(html, /Expand/, `${name} keeps bookmarks in the existing Expand tool stack`);
+  assert.match(html, /SARBookmarks\.init\(\{[^}]*group:/, `${name} keeps bookmarks in the existing Expand tool stack`);
   assert.match(html, /goToOverride[\s\S]{0,300}zoom:\s*16/, `${name} preserves address-search point zoom behavior`);
 }
-assert.match(helper, /editingEnabled:\s*true/);
-assert.match(helper, /visibleElements:\s*\{\s*time:\s*false\s*\}/);
+assert.match(helper, /createElement\("arcgis-bookmarks"\)/);
+assert.match(helper, /createElement\("arcgis-expand"\)/);
+for (const editing of ["showAddBookmarkButton", "showEditBookmarkButton", "dragEnabled"]) assert.match(helper, new RegExp(editing + ":\\s*true"), "bookmarks stay editable");
+assert.match(helper, /hideTime:\s*true/);
+assert.doesNotMatch(helper, /editingEnabled|visibleElements|\.watch\("/, "deprecated Bookmarks widget APIs are not used");
 assert.match(helper, /collection\.on\("change"/);
-assert.match(helper, /bookmark\.watch\("name"/);
-assert.match(helper, /bookmark\.watch\("viewpoint"/);
+assert.match(helper, /reactiveUtils\.watch\(function \(\) \{ return bookmark\.name; \}/);
+assert.match(helper, /reactiveUtils\.watch\(function \(\) \{ return bookmark\.viewpoint; \}/);
 assert.match(helper, /Bookmark\.fromJSON/);
 assert.doesNotMatch(helper, /thumbnail/);
 

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.25/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.25",
+  "version": "1.0.0",
+  "id": "c2b84e17-93a6-4f0d-8b5e-2a7d16e4f359",
+  "developer": {
+    "name": "Jon Pedder",
+    "websiteUrl": "https://developers.arcgis.com/",
+    "privacyUrl": "https://jonpedder.github.io/search-and-rescue-teams-test/teams-privacy.html",
+    "termsOfUseUrl": "https://jonpedder.github.io/search-and-rescue-teams-test/teams-terms.html"
+  },
+  "name": {
+    "short": "Search & Rescue Test",
+    "full": "Search & Rescue Teams Test"
+  },
+  "description": {
+    "short": "Search & Rescue Test for Microsoft Teams.",
+    "full": "An isolated Microsoft Teams test copy of Search & Rescue for lost-person search planning and operations. Signs in with ArcGIS once and keeps the session for up to 12 hours."
+  },
+  "icons": {
+    "outline": "outline.png",
+    "color": "color.png"
+  },
+  "accentColor": "#003B5C",
+  "staticTabs": [
+    {
+      "entityId": "search-and-rescue-test",
+      "name": "Search & Rescue Test",
+      "contentUrl": "https://jonpedder.github.io/search-and-rescue-teams-test/teams-host.html",
+      "websiteUrl": "https://jonpedder.github.io/search-and-rescue-teams-test/index.html",
+      "scopes": [
+        "personal"
+      ]
+    }
+  ],
+  "configurableTabs": [
+    {
+      "configurationUrl": "https://jonpedder.github.io/search-and-rescue-teams-test/teams-config.html",
+      "canUpdateConfiguration": false,
+      "scopes": [
+        "team"
+      ]
+    }
+  ],
+  "validDomains": [
+    "jonpedder.github.io",
+    "publicsafety.maps.arcgis.com"
+  ],
+  "supportsChannelFeatures": "tier1"
+}

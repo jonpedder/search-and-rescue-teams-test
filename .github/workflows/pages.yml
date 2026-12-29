@@ -39,7 +39,8 @@ jobs:
             test-results
           if-no-files-found: ignore
   deploy:
-    needs: [test, visual]
+    # Visual snapshots track production; the Teams test copy deploys once unit tests pass.
+    needs: [test]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

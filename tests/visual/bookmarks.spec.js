@@ -13,7 +13,7 @@ for (const pageInfo of [
     await page.evaluate(async () => { await window.__app.bookmarks.ready; return true; });
 
     const contract = await page.evaluate(() => ({
-      editingEnabled: window.__app.bookmarks.widget.editingEnabled,
+      editingEnabled: window.__app.bookmarks.widget.tagName === "ARCGIS-BOOKMARKS" && window.__app.bookmarks.widget.showAddBookmarkButton && window.__app.bookmarks.widget.showEditBookmarkButton,
       expanded: window.__app.bookmarks.expand.expanded,
       key: window.__app.bookmarks.storageKey,
       restoredCount: window.__app.bookmarks.collection.length,

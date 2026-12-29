@@ -1,5 +1,7 @@
 # Search & Rescue
 
+> **Teams test copy:** this repository is a test copy of production for Microsoft Teams sign-in and the ArcGIS component migration. See [TEAMS_DEPLOYMENT.md](TEAMS_DEPLOYMENT.md).
+
 A search and rescue planning tool that turns lost person behavior (LPB) statistics into a ranked, map-based probability of area (POA) surface. It runs on the ArcGIS Maps SDK for JavaScript and stores incident data in ArcGIS Online.
 
 Lost person behavior science credit: **Dr. Robert J. Koester**, author of *Lost Person Behavior*, and the associated ISRID research. This repository contains no licensed ISRID data. See [Data](#data).

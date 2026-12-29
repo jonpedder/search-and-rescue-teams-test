@@ -1,7 +1,7 @@
 (function(global){
   "use strict";
   const STORAGE_KEY="sar-workbench-settings-v1";
-  const OAUTH_CLIENT_ID="2eURPxapfMdaZiS7";
+  const OAUTH_CLIENT_ID="G0v7gtANMj18q3sy";
   const BASE_DEFAULTS={
     version:1,
     branding:{appName:"Search & Rescue",subtitle:"Lost Person Behavior Workbench"},

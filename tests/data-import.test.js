@@ -25,7 +25,7 @@ assert.match(source, /ext === "zip"/);
 const settings = fs.readFileSync(path.join(__dirname, "../app/settings.html"), "utf8");
 assert.match(settings, /id="referenceDataFile"/);
 assert.match(settings, /vendor\/shp\.min\.js/);
-assert(settings.indexOf("vendor/shp.min.js") < settings.indexOf("js.arcgis.com/4.31"), "shpjs must load before the ArcGIS AMD loader so it exposes window.shp");
+assert(settings.indexOf("vendor/shp.min.js") < settings.indexOf('src="https://js.arcgis.com/5.0/"'), "shpjs must load before the ArcGIS SDK loader so it exposes window.shp");
 const analysis = fs.readFileSync(path.join(__dirname, "../app/analysis.js"), "utf8");
 assert.match(analysis, /loadAnalysisIncidents/);
 console.log("CSV and zipped-shapefile reference import contracts passed");

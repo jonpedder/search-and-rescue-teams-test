@@ -5,7 +5,7 @@ const path = require("path");
 const app = path.join(__dirname, "../app");
 const auth = fs.readFileSync(path.join(app, "auth.js"), "utf8");
 const settings = fs.readFileSync(path.join(app, "settings.js"), "utf8");
-assert.match(settings, /OAUTH_CLIENT_ID="2eURPxapfMdaZiS7"/, "deployment OAuth client ID must be refreshed");
+assert.match(settings, /OAUTH_CLIENT_ID="G0v7gtANMj18q3sy"/, "Teams test copy must use the test OAuth client");
 for (const page of ["index.html", "operations.html", "analysis.html", "settings.html"]) {
   const html = fs.readFileSync(path.join(app, page), "utf8");
   assert.match(html, /<script src="\.\/reports\.js(?:\?v=[^"]+)?"><\/script>/, `${page} must load shared report export`);
@@ -29,6 +29,6 @@ assert.match(auth, /checkSignInStatus/);
 assert.match(auth, /destroyCredentials/);
 assert.match(auth, /sarSessionUser/);
 assert.match(auth, /fullName/);
-assert.match(auth, /sar\.oauth\.appId/);
+assert.match(auth, /AUTH_NAMESPACE \+ "\.oauth\.appId"/);
 assert.doesNotMatch(auth, /token\s*[:=]\s*["'][A-Za-z0-9_-]{20,}/, "auth source must not contain a token literal");
 console.log("ok  shared ArcGIS sign-in shows authenticated user and supports sign-out");

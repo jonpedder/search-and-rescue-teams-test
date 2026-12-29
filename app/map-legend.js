@@ -16,14 +16,15 @@
 
   function create(options) {
     options = options || {};
-    var map = options.map, view = options.view, Legend = options.Legend;
-    if (!map || !view || !Legend) throw new Error("Map, view and Legend are required.");
-    var legend = new Legend({
-      view: view,
-      respectLayerVisibility: true,
-      layerInfos: layerInfos(map),
-      style: { type: "card", layout: "auto" }
-    });
+    var map = options.map, view = options.view;
+    if (!map || !view || typeof document === "undefined") throw new Error("Map and view are required.");
+    // <arcgis-legend> replaces the deprecated Legend widget and still respects layer visibility.
+    var legend = document.createElement("arcgis-legend");
+    legend.view = view;
+    legend.autoDestroyDisabled = true;
+    legend.legendStyle = "card";
+    legend.cardStyleLayout = "auto";
+    legend.layerInfos = layerInfos(map);
     view.__sarLegend = legend;
     var refresh = function () { legend.layerInfos = layerInfos(map); };
     var handle = map.layers.on("change", refresh);

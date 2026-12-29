@@ -15,7 +15,7 @@
 
   function init(options) {
     options = options || {};
-    var map = options.map, mapView = options.view, SceneView = options.SceneView, Legend = options.Legend, Expand = options.Expand;
+    var map = options.map, mapView = options.view, SceneView = options.SceneView;
     if (!map || !mapView || !SceneView || typeof document === "undefined") throw new Error("Map, MapView and SceneView are required.");
     addStyles();
     var viewNode = mapView.container;
@@ -71,13 +71,15 @@
           map: map,
           qualityProfile: "medium",
           environment: { lighting: { directShadowsEnabled: false, ambientOcclusionEnabled: false }, atmosphereEnabled: true },
-          ui: { components: ["zoom", "navigation-toggle", "compass", "attribution"] }
+          ui: { components: ["zoom", "navigation-toggle", "compass"] }
         });
         await sceneView.when();
-        if (Legend) {
-          var legend = window.SARMapLegend ? window.SARMapLegend.create({ map: map, view: sceneView, Legend: Legend }) : new Legend({ view: sceneView, respectLayerVisibility: true });
-          if (Expand) sceneView.ui.add(new Expand({ id: "sarTerrainLegendExpand", view: sceneView, content: legend, expandTooltip: "Legend", expandIcon: "legend", group: "terrain-tools" }), "top-left");
-          else sceneView.ui.add(legend, "bottom-right");
+        if (window.SARMapLegend && options.legend !== false) {
+          var legend = window.SARMapLegend.create({ map: map, view: sceneView });
+          var legendExpand = document.createElement("arcgis-expand");
+          Object.assign(legendExpand, { id: "sarTerrainLegendExpand", view: sceneView, autoDestroyDisabled: true, expandTooltip: "Legend", expandIcon: "legend", group: "terrain-tools" });
+          legendExpand.append(legend);
+          sceneView.ui.add(legendExpand, "top-left");
         }
       } else sceneView.container = sceneNode;
       if (typeof sceneView.resize === "function") sceneView.resize();

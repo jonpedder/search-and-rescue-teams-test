@@ -106,7 +106,8 @@ assert.equal(A.escapeHtml('<img src=x onerror="boom">'), "&lt;img src=x onerror=
   assert.match(js, /pendingReturnViewpoint/);
   assert.match(js, /goTo\(returnViewpoint, \{ animate: true, duration: 650 \}\)/, "return-to-extent transition is animated");
   assert.match(js, /Select again to return to previous extent/);
-  for (const widget of ["LayerList", "BasemapGallery", "Bookmarks", "Measurement", "Zoom", "Home", "Search"]) assert(js.includes(widget), widget + " is available on the Analysis map");
+  for (const widget of ["arcgis-layer-list", "arcgis-basemap-gallery", "SARBookmarks.init", "sdk.measurement(view)", "arcgis-zoom", "arcgis-home", "arcgis-search"]) assert(js.includes(widget), widget + " is available on the Analysis map");
+  assert.doesNotMatch(js, /esri\/widgets\//, "Analysis uses map components instead of deprecated widgets");
   assert.match(html, /bookmarks\.js\?v=/, "Analysis loads persistent browser bookmarks");
   const css = fs.readFileSync(path.join(__dirname, "../app/analysis.css"), "utf8");
   assert.match(css, /\.map-mode\{position:absolute;left:8px;bottom:34px/, "incident display selector stays in the lower-left away from location search");

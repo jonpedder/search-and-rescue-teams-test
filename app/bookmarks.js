@@ -48,26 +48,32 @@
     instruction.className = "sar-bookmarks-help";
     instruction.style.cssText = "margin:0;padding:10px 12px 0;color:var(--calcite-color-text-2);font-size:12px;line-height:1.35";
     instruction.textContent = "Save the current map view, select a bookmark to return to it, or use Edit to rename, reorder, update, and delete bookmarks. Bookmarks stay in this browser.";
-    const widgetNode = document.createElement("div");
-    body.append(instruction, widgetNode);
-
-    const widget = new options.Bookmarks({
+    // <arcgis-bookmarks> replaces the deprecated Bookmarks widget; the add, edit and drag options
+    // together keep bookmarks addable, editable and reorderable.
+    const widget = document.createElement("arcgis-bookmarks");
+    Object.assign(widget, {
       view: view,
-      container: widgetNode,
-      editingEnabled: true,
-      visibleElements: { time: false }
+      autoDestroyDisabled: true,
+      showAddBookmarkButton: true,
+      showEditBookmarkButton: true,
+      dragEnabled: true,
+      hideTime: true
     });
-    const expand = new options.Expand({
+    body.append(instruction, widget);
+
+    const expand = document.createElement("arcgis-expand");
+    Object.assign(expand, {
       view: view,
-      content: body,
+      autoDestroyDisabled: true,
       group: options.group,
       expandTooltip: "Bookmarks",
       collapseTooltip: "Close Bookmarks",
       expandIcon: "bookmark"
     });
+    expand.append(body);
     view.ui.add(expand, options.position || "top-left");
 
-    const collection = widget.bookmarks || widget.viewModel.bookmarks;
+    let collection = null;
     const watchHandles = new Map();
     let changeHandle = null;
     let saveTimer = 0;
@@ -105,8 +111,11 @@
     }
 
     function watch(bookmark) {
-      if (!bookmark || watchHandles.has(bookmark)) return;
-      const handles = [bookmark.watch("name", scheduleSave), bookmark.watch("viewpoint", scheduleSave)];
+      if (!bookmark || watchHandles.has(bookmark) || !reactiveUtils) return;
+      const handles = [
+        reactiveUtils.watch(function () { return bookmark.name; }, scheduleSave),
+        reactiveUtils.watch(function () { return bookmark.viewpoint; }, scheduleSave)
+      ];
       watchHandles.set(bookmark, handles);
     }
 
@@ -134,7 +143,11 @@
       });
     }
 
-    const ready = view.when().then(function () {
+    let reactiveUtils = options.reactiveUtils || null;
+    const loadReactiveUtils = reactiveUtils ? Promise.resolve(reactiveUtils) : global.SARArcGIS.load("@arcgis/core/core/reactiveUtils.js");
+    const ready = Promise.all([view.when(), widget.componentOnReady(), loadReactiveUtils]).then(function (results) {
+      reactiveUtils = results[2];
+      collection = widget.bookmarks;
       restore();
       return widget;
     });
@@ -142,7 +155,7 @@
     return {
       widget: widget,
       expand: expand,
-      collection: collection,
+      get collection() { return collection; },
       storageKey: storageKey,
       ready: ready,
       saveNow: saveNow,

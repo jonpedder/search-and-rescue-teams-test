@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Search &amp; Rescue</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 56'%3E%3Crect width='48' height='56' rx='6' fill='%23003B5C'/%3E%3Cpath d='M24 4 41 10.500v14.500c0 12-7.500 20.500-17 26C14.500 45.500 7 37 7 25V10.500Z' fill='none' stroke='%23F2A900' stroke-width='3'/%3E%3Ccircle cx='24' cy='26' r='8' fill='none' stroke='%23F2A900' stroke-width='3'/%3E%3Cpath d='M24 14v6M24 32v6M12 26h6M30 26h6' stroke='%23F2A900' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://js.arcgis.com/4.31/esri/themes/dark/main.css">
-<link rel="stylesheet" href="https://js.arcgis.com/calcite-components/3.2.1/calcite.css">
+<link rel="stylesheet" href="https://js.arcgis.com/5.0/esri/themes/dark/main.css">
 <link rel="stylesheet" href="./theme.css?v=20261121-8">
 <link rel="stylesheet" href="./resizable-panels.css?v=20261118-2">
   <link rel="stylesheet" href="./resizable-sections.css?v=20261120-2">
 <link rel="stylesheet" href="./utm-scale.css?v=20261120-3">
-<script type="module" src="https://js.arcgis.com/calcite-components/3.2.1/calcite.esm.js"></script>
+<script type="module" src="https://js.arcgis.com/5.0/"></script>
+<script src="./arcgis-sdk.js?v=20261122-1"></script>
 <script src="./settings.js?v=20261112-1"></script>
-<script src="./coordinate-format.js?v=20261112-1"></script>
-<script src="./utm-scale.js?v=20261120-5"></script>
+<script src="./coordinate-format.js?v=20261122-1"></script>
+<script src="./utm-scale.js?v=20261122-1"></script>
 <style>
 /* Brand palette follows the ca_security_ops (Mission Insights) exemplar:
    navy header, gold accent, dark panels, Arial, uppercase gold eyebrow labels. */
@@ -786,7 +786,7 @@ if(typeof module !== "undefined") module.exports = LPB;
    service URLs printed by provision_sar_schema.py. */
 const CONFIG = {
   portalUrl: "https://publicsafety.maps.arcgis.com",
-  appId: localStorage.getItem("sar.oauth.appId") || localStorage.getItem("sar.synthetic.appId") || window.SARSettings?.OAUTH_CLIENT_ID || "", // deployment default can be overridden in Settings
+  appId: localStorage.getItem("search-and-rescue-teams-test.oauth.appId") || localStorage.getItem("search-and-rescue-teams-test.synthetic.appId") || window.SARSettings?.OAUTH_CLIENT_ID || "", // deployment default can be overridden in Settings
   apiKey: "",
   webMapItemId: "5bd5bbf575794e9c9565abcb20feb991",
   featureServiceItemId: "d63935292bb648129cb66ad8f2b45d81",
@@ -1065,27 +1065,26 @@ $("mapCoords").hidden = !APP_SETTINGS.map.showCoordinates;
 window.addEventListener("storage", e => { if(e.key === window.SARSettings?.STORAGE_KEY) location.reload(); });
 </script>
 
-<script src="./bookmarks.js?v=20261112-1"></script>
-<script src="./terrain-3d.js?v=20261121-4"></script>
-<script src="./map-legend.js?v=20261118-1"></script>
+<script src="./bookmarks.js?v=20261122-1"></script>
+<script src="./terrain-3d.js?v=20261122-1"></script>
+<script src="./map-legend.js?v=20261122-1"></script>
 <script>window.__sarAmdDefine=window.define;window.define=undefined;</script>
 <script src="./vendor/shpwrite.js?v=0.4.3"></script>
 <script>window.define=window.__sarAmdDefine;delete window.__sarAmdDefine;</script>
 <script src="./data-export.js?v=20261118-1"></script>
-<script src="https://js.arcgis.com/4.31/"></script>
 <script>
-require([
-  "esri/config","esri/Map","esri/views/MapView","esri/views/SceneView","esri/Graphic","esri/layers/GraphicsLayer","esri/layers/FeatureLayer",
-  "esri/widgets/Search","esri/widgets/Sketch","esri/widgets/ScaleBar","esri/geometry/Extent",
-  "esri/geometry/support/webMercatorUtils","esri/identity/OAuthInfo","esri/identity/IdentityManager",
-  "esri/layers/ElevationLayer","esri/geometry/Multipoint","esri/layers/MediaLayer",
-  "esri/layers/support/ImageElement","esri/layers/support/ExtentAndRotationGeoreference",
-  "esri/widgets/LayerList","esri/widgets/Legend","esri/widgets/BasemapGallery","esri/widgets/Measurement",
-  "esri/widgets/Locate","esri/widgets/Home","esri/widgets/Expand","esri/widgets/Bookmarks","esri/webmap/Bookmark","esri/widgets/CoordinateConversion","esri/widgets/Print",
-  "esri/portal/Portal","esri/layers/Layer","esri/layers/TileLayer","esri/geometry/geometryEngine"
-], function(esriConfig, Map, MapView, SceneView, Graphic, GraphicsLayer, FeatureLayer, Search, Sketch, ScaleBar, Extent,
+Promise.all([window.SARArcGIS.load([
+  "@arcgis/core/config.js","@arcgis/core/Map.js","@arcgis/core/views/MapView.js","@arcgis/core/views/SceneView.js","@arcgis/core/Graphic.js","@arcgis/core/layers/GraphicsLayer.js","@arcgis/core/layers/FeatureLayer.js",
+  "@arcgis/core/geometry/Extent.js",
+  "@arcgis/core/geometry/support/webMercatorUtils.js","@arcgis/core/identity/OAuthInfo.js","@arcgis/core/identity/IdentityManager.js",
+  "@arcgis/core/layers/ElevationLayer.js","@arcgis/core/geometry/Multipoint.js","@arcgis/core/layers/MediaLayer.js",
+  "@arcgis/core/layers/support/ImageElement.js","@arcgis/core/layers/support/ExtentAndRotationGeoreference.js",
+  "@arcgis/core/webmap/Bookmark.js","@arcgis/core/core/reactiveUtils.js",
+  "@arcgis/core/portal/Portal.js","@arcgis/core/layers/Layer.js","@arcgis/core/layers/TileLayer.js"
+]), window.SARArcGIS.geodesy()]).then(([[esriConfig, Map, MapView, SceneView, Graphic, GraphicsLayer, FeatureLayer, Extent,
             webMercatorUtils, OAuthInfo, esriId, ElevationLayer, Multipoint, MediaLayer, ImageElement, ExtentAndRotationGeoreference,
-            LayerList, Legend, BasemapGallery, Measurement, Locate, Home, Expand, Bookmarks, Bookmark, CoordinateConversion, Print, Portal, Layer, TileLayer, geometryEngine){
+            Bookmark, reactiveUtils, Portal, Layer, TileLayer], geometryEngine]) => {
+  const sdk = window.SARArcGIS;
 
   if(CONFIG.apiKey) esriConfig.apiKey = CONFIG.apiKey;
   if(CONFIG.appId){
@@ -1108,8 +1107,8 @@ require([
   const map = new Map({basemap: APP_SETTINGS.map.basemap, layers: [layers.usgsTopo, layers.towerCoverage, layers.seg, layers.ring, layers.sector, layers.trail, layers.label, layers.ipp, layers.notes]});
   const view = new MapView({container:"viewDiv", map, center:[APP_SETTINGS.map.centerLon,APP_SETTINGS.map.centerLat], zoom:APP_SETTINGS.map.zoom, constraints:{snapToZoom:false}});
   window.__esriView=view;window.__esriMap=map;window.__esriLayers=layers;window.__app=window.__app||{};window.__app.planning={state,layers,view,Graphic,Extent,setIPP,renderScenarios,renderStats,renderSegments,renderTable,updateSurvival,refreshLineCount,estimateSegmentPOD};
-  window.__app.planning.terrain3D=window.SARTerrain3D.init({map,view,SceneView,Legend,Expand});
-  window.__app.planning.utmScale=window.SARUtmScale.attach(view);
+  window.__app.planning.terrain3D=window.SARTerrain3D.init({map,view,SceneView});
+  window.__app.planning.utmScale=window.SARUtmScale.attach(view,{reactiveUtils});
   if(window.SARDataExport){
     const ippGeometry=()=>state.ipp?{type:"point",longitude:state.ipp.lon,latitude:state.ipp.lat,spatialReference:{wkid:4326}}:null;
     window.SARDataExport.attach({host:$("scenTable").closest(".pane"),label:"Planning scenarios",filename:"sar_planning_scenarios",getData:()=>({rows:state.scenarios.map(s=>({...s})),contextGeometry:ippGeometry()})});
@@ -1117,8 +1116,7 @@ require([
     window.SARDataExport.attach({host:$("survChart").closest(".pane"),label:"Survivability curve",filename:"sar_survivability_curve",getData:()=>{const curve=state.surv.find(c=>c.category===$("category").value),rows=[];if(curve)for(let h=0;h<=240;h+=6)rows.push({category:curve.category,hours_since_last_seen:h,days_since_last_seen:h/24,survival_probability:LPB.survival(curve.a,curve.b,h),curve_a:curve.a,curve_b:curve.b,source:curve.source});return {rows,contextGeometry:ippGeometry()};}});
     window.SARDataExport.attach({host:$("segTable").closest(".pane"),label:"Ranked search segments",filename:"sar_ranked_search_segments",getData:()=>{const rows=state.segs.slice().sort((a,b)=>a.rank-b.rank).map(s=>({segment_id:s.cell.id,rank:s.rank,poa_percent:s.poa*100,initial_poa_percent:s.poa0*100,area_km2:s.cell.areaKm2,distance_km:s.cell.distKm,estimated_pod_percent:s.estimatedPod??estimateSegmentPOD(s),applied_pod_percent:(s.pod||0)*100,cumulative_pos_percent:(s.cumPos||0)*100}));return {rows,features:state.segs.map(s=>({geometry:{type:"polygon",rings:[s.cell.ring],spatialReference:{wkid:4326}},properties:{segment_id:s.cell.id,rank:s.rank,poa_pct:s.poa*100,area_km2:s.cell.areaKm2,dist_km:s.cell.distKm,est_pod:s.estimatedPod??estimateSegmentPOD(s),applied_pod:(s.pod||0)*100,cum_pos:(s.cumPos||0)*100}}))};}});
   }
-  const addressSearch = new Search({
-    view,
+  const addressSearch = sdk.component("arcgis-search", view, {
     goToOverride: (searchView, goToParams) => {
       const target = goToParams.target;
       const geometry = target?.geometry || target?.target || target;
@@ -1127,23 +1125,23 @@ require([
     }
   });
   view.ui.add(addressSearch, "top-right");
-  view.ui.add(new ScaleBar({view, unit:"dual"}), "bottom-left");
-  view.ui.add(new Home({view}), "top-left");
+  view.ui.add(sdk.component("arcgis-scale-bar", view, {unit:"dual"}), "bottom-left");
+  view.ui.add(sdk.component("arcgis-home", view), "top-left");
 
-  /* ---------- Operational map tools: prefer native ArcGIS widgets ---------- */
+  /* ---------- Operational map tools: prefer native ArcGIS components ---------- */
   const expandGroup = "sar-map-tools";
   function addNativeExpand(content, tooltip, position, icon){
-    const expand = new Expand({view, content, group:expandGroup, expandTooltip:tooltip, collapseTooltip:"Close " + tooltip, ...(icon ? {expandIcon:icon} : {})});
+    const expand = sdk.expand(view, content, {group:expandGroup, expandTooltip:tooltip, collapseTooltip:"Close " + tooltip, ...(icon ? {expandIcon:icon} : {})});
     view.ui.add(expand, position || "top-left"); return expand;
   }
-  window.__app.bookmarks = window.SARBookmarks.init({view, Bookmarks, Bookmark, Expand, group:expandGroup, position:"top-left", storageKey:"sar.bookmarks.planning.v1"});
+  window.__app.bookmarks = window.SARBookmarks.init({view, Bookmark, reactiveUtils, group:expandGroup, position:"top-left", storageKey:"sar.bookmarks.planning.v1"});
 
   // Living Atlas loading supplements the native LayerList; layer visibility remains native.
   const layerBody = document.createElement("div");
   layerBody.className = "esri-widget";
   layerBody.style.cssText = "width:340px;max-height:72vh;overflow:auto;background:var(--calcite-color-foreground-1)";
   layerBody.innerHTML = '<div style="padding:12px;background:var(--calcite-color-foreground-2);border-bottom:1px solid var(--calcite-color-border-2)"><strong>ArcGIS Living Atlas context</strong><p style="margin:4px 0 10px;color:var(--calcite-color-text-2);font-size:12px">Adds authoritative land cover, hydrography, weather, wildfire and hillshade layers. They load turned off; enable only what supports the current incident.</p><calcite-button id="loadLivingAtlas" appearance="outline-fill" width="full" icon-start="layers">Load 5 context layers</calcite-button><div id="livingAtlasStatus" aria-live="polite" style="margin-top:6px;font-size:11px;color:var(--calcite-color-text-3)">World Elevation is already used by the terrain model.</div></div><div id="opsLayerList"></div>';
-  new LayerList({view, container:layerBody.querySelector("#opsLayerList")});
+  layerBody.querySelector("#opsLayerList").append(sdk.component("arcgis-layer-list", view));
   addNativeExpand(layerBody, "Layers and Living Atlas", "top-left", "layers");
 
   // FCC-sourced tower locations with explicitly estimated, not provider-verified, coverage circles.
@@ -1160,7 +1158,7 @@ require([
   communicationsBody.querySelector("#estimateTowerCoverage").onclick=async e=>{const b=e.currentTarget,radius=+communicationsBody.querySelector("#towerRadius").value,status=communicationsBody.querySelector("#towerStatus");if(!Number.isFinite(radius)||radius<0.5||radius>50){toast("Coverage radius must be between 0.5 and 50 km.",true);return}b.loading=true;try{const layer=await ensureTowerLayer(),q=layer.createQuery();q.geometry=view.extent;q.spatialRelationship="intersects";q.returnGeometry=true;q.outFields=layer.outFields;q.num=300;const result=await layer.queryFeatures(q);layers.towerCoverage.removeAll();const area=Math.PI*radius*radius;const graphics=result.features.map(f=>new Graphic({geometry:geometryEngine.geodesicBuffer(f.geometry,radius,"kilometers"),attributes:{towerId:f.attributes.FID,callsign:f.attributes.Callsign||"Unknown",licensee:f.attributes.Licensee||"Unknown",radiusKm:radius,areaKm2:area},symbol:{type:"simple-fill",color:[0,188,212,0.08],outline:{color:[0,188,212,0.65],width:1}},popupTemplate:{title:"Estimated coverage — {callsign}",content:"<b>Licensee:</b> {licensee}<br><b>Planning radius:</b> {radiusKm} km<br><b>Circle area:</b> {areaKm2} km²<br><br><i>Planning estimate only; not verified carrier RF coverage.</i>"}}));layers.towerCoverage.addMany(graphics);status.textContent=graphics.length+" tower coverage estimates drawn at "+radius+" km radius"+(result.exceededTransferLimit?" (limited to the first 300 towers in view)":"")+". Not verified RF service.";toast("Estimated coverage for "+graphics.length+" towers.")}catch(error){toast("Coverage estimate failed: "+error.message,true)}finally{b.loading=false}};
   communicationsBody.querySelector("#clearTowerCoverage").onclick=()=>{layers.towerCoverage.removeAll();communicationsBody.querySelector("#towerStatus").textContent="Coverage estimates cleared. Tower locations remain available in Layers."};
   addNativeExpand(communicationsBody,"Cell towers and estimated coverage","top-left","antenna-height");
-  addNativeExpand(window.SARMapLegend.create({map,view,Legend}), "Legend");
+  addNativeExpand(window.SARMapLegend.create({map,view}), "Legend");
   const livingAtlasLoaded = new Set(), livingAtlasPortal = new Portal({url:"https://www.arcgis.com"});
   layerBody.querySelector("#loadLivingAtlas").onclick = async e => {
     const button = e.currentTarget, status = layerBody.querySelector("#livingAtlasStatus");
@@ -1188,21 +1186,21 @@ require([
   };
   if(APP_SETTINGS.map.autoLoadLivingAtlas) view.when(() => layerBody.querySelector("#loadLivingAtlas").click());
 
-  addNativeExpand(new BasemapGallery({view}), "Basemaps");
+  addNativeExpand(sdk.basemapGallery(view), "Basemaps");
 
-  const annotationSketch = new Sketch({view, layer:layers.notes, creationMode:"single",
+  const annotationSketch = sdk.component("arcgis-sketch", view, {defaultGraphicsLayerDisabled:true, layer:layers.notes, creationMode:"single",
     availableCreateTools:["point","polyline","polygon"],
-    visibleElements:{settingsMenu:false, selectionTools:{"lasso-selection":false}}});
-  annotationSketch.viewModel.pointSymbol = {type:"picture-marker",url:NAPSG_SYMBOLS.sar,width:"28px",height:"28px"};
+    hideSettingsMenu:true, hideSelectionToolsLassoSelection:true,
+    pointSymbol:{type:"picture-marker",url:NAPSG_SYMBOLS.sar,width:"28px",height:"28px"}});
   addNativeExpand(annotationSketch, "Draw field annotations");
 
-  const measurement = new Measurement({view});
-  addNativeExpand(measurement, "Measure distance or area");
-  view.ui.add(new Locate({view}), "top-left");
+  const measurement = sdk.measurement(view);
+  addNativeExpand(measurement.panel, "Measure distance or area");
+  view.ui.add(sdk.component("arcgis-locate", view), "top-left");
 
-  const coords = new CoordinateConversion({view});
+  const coords = sdk.component("arcgis-coordinate-conversion", view);
   const coordExpand = addNativeExpand(coords, "Coordinate conversion");
-  // Clicking the live coordinate readout opens the native conversion widget.
+  // Clicking the live coordinate readout opens the native conversion component.
   $("mapCoords").style.pointerEvents = "auto"; $("mapCoords").style.cursor = "pointer";
   $("mapCoords").onclick = () => coordExpand.expanded = true;
   let coordTick = 0;
@@ -1213,24 +1211,24 @@ require([
     const sequence=coordTick,lat=g.latitude??g.y,lon=g.longitude??g.x; window.SARCoordinates.format(lat,lon,APP_SETTINGS.map.coordinateFormat).then(result=>{if(sequence!==coordTick)return;$("mapCoords").textContent=result.value+"  |  1:"+Math.round(view.scale).toLocaleString();$("mapCoords").title=result.available?result.label:(result.message||result.value)});
   });
 
-  const printWidget = new Print({view, printServiceUrl:"https://utility.arcgisonline.com/arcgis/rest/services/Utilities/PrintingTools/GPServer/Export Web Map Task"});
+  const printWidget = sdk.component("arcgis-print", view, {printServiceUrl:"https://utility.arcgisonline.com/arcgis/rest/services/Utilities/PrintingTools/GPServer/Export Web Map Task"});
   addNativeExpand(printWidget, "Print map");
   $("mapToolHelp").hidden = false;
   addNativeExpand($("mapToolHelp"), "Operational map help", "top-left", "question");
 
-  const sketch = new Sketch({view, layer: layers.trail, creationMode:"continuous", availableCreateTools:["polyline"],
-    visibleElements:{selectionTools:{"lasso-selection":false, "rectangle-selection":false}, settingsMenu:false}});
+  const sketch = sdk.component("arcgis-sketch", view, {defaultGraphicsLayerDisabled:true, layer: layers.trail, creationMode:"continuous", availableCreateTools:["polyline"],
+    hideSelectionToolsLassoSelection:true, hideSelectionToolsRectangleSelection:true, hideSettingsMenu:true});
   let sketching = false;
   $("drawTrails").addEventListener("click", () => {
     sketching = !sketching;
     $("drawTrails").appearance = sketching ? "solid" : "outline-fill";
     $("drawTrails").textContent = sketching ? "Finish drawing" : "Draw lines on map";
-    if(sketching){ view.ui.add(sketch, "top-left"); sketch.create("polyline"); }
+    if(sketching){ view.ui.add(sketch, "top-left"); sketch.componentOnReady().then(() => { if(sketching) sketch.create("polyline"); }); }
     else { sketch.cancel(); view.ui.remove(sketch); refreshLineCount(); }
   });
-  sketch.on("create", e => { if(e.state === "complete"){ refreshLineCount(); sketch.create("polyline"); } });
-  sketch.on("update", () => refreshLineCount());
-  sketch.on("delete", () => refreshLineCount());
+  sketch.addEventListener("arcgisCreate", e => { if(e.detail?.state === "complete"){ refreshLineCount(); if(sketching) sketch.create("polyline"); } });
+  sketch.addEventListener("arcgisUpdate", () => refreshLineCount());
+  sketch.addEventListener("arcgisDelete", () => refreshLineCount());
 
   function geoPaths(geom){
     const g = (geom.spatialReference && geom.spatialReference.isWebMercator) ? webMercatorUtils.webMercatorToGeographic(geom) : geom;
@@ -1611,12 +1609,13 @@ require([
   tick(); setInterval(tick, 1000);
 })();
 </script>
-<script src="./planning-enhancements.js?v=20261110-7"></script>
+<script src="./planning-enhancements.js?v=20261122-1"></script>
 <script src="./sar-design.js?v=20261111-1"></script>
 <script src="./resizable-panels.js?v=20261121-3"></script>
 <script src="./resizable-sections.js?v=20261121-3"></script>
-<script src="./planning-assignments.js?v=20261111-1"></script>
-<script src="./reports.js?v=20261120-1"></script>
+<script src="./planning-assignments.js?v=20261122-1"></script>
+<script src="./reports.js?v=20261122-1"></script>
+<script src="./src/teams-gate.js?v=20261230-1" data-app-name="Search &amp; Rescue" data-app-slug="search-and-rescue-teams-test" data-pages="index.html, operations.html, analysis.html, settings.html"></script>
 <script src="./auth.js"></script>
 <script src="./header-nav.js?v=20261121-5"></script>
 </body>

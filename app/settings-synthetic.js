@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   if (document.getElementById("syntheticDataCard")) return;
-  var PORTAL = "https://publicsafety.maps.arcgis.com", SDK = "https://js.arcgis.com/4.31/@arcgis/core/", APP_KEY = "sar.oauth.appId", LEGACY_APP_KEY = "sar.synthetic.appId";
+  var PORTAL = "https://publicsafety.maps.arcgis.com", SDK = "@arcgis/core/", APP_KEY = "search-and-rescue-teams-test.oauth.appId", LEGACY_APP_KEY = "search-and-rescue-teams-test.synthetic.appId";
   var $ = function (id) { return document.getElementById(id); };
   var inProwork = !!(window.__esriAuthCtx && window.__esriAuthCtx.authenticated);
 
@@ -55,10 +55,10 @@
       if (!inProwork && !appId) throw new Error("Configure the ArcGIS OAuth client ID in the ArcGIS sign-in section first.");
       if (appId) { localStorage.setItem(APP_KEY, appId); localStorage.setItem(LEGACY_APP_KEY, appId); }
       if (inProwork && window.__esriAuthReady) await window.__esriAuthReady;
-      var req = (await import(SDK + "request.js")).default;
+      var req = await window.SARArcGIS.load(SDK + "request.js");
       if (appId) {
-        var OAuthInfo = (await import(SDK + "identity/OAuthInfo.js")).default, IM = (await import(SDK + "identity/IdentityManager.js")).default;
-        IM.registerOAuthInfos([new OAuthInfo({ appId: appId, portalUrl: PORTAL, popup: true })]);
+        var identity = await window.SARArcGIS.load([SDK + "identity/OAuthInfo.js", SDK + "identity/IdentityManager.js"]), OAuthInfo = identity[0], IM = identity[1];
+        if (!IM.findOAuthInfo(PORTAL)) IM.registerOAuthInfos([new OAuthInfo({ appId: appId, portalUrl: PORTAL, popup: true, authNamespace: "search-and-rescue-teams-test" })]);
       }
       return { post: function (url, params) { return req(url, { method: "post", query: params, responseType: "json" }).then(function (r) { return r.data; }); }, onProgress: progress };
     })();
@@ -89,7 +89,7 @@
       if (failed) return status("Generated " + (res.total - failed).toLocaleString() + " records; " + failed + " were rejected. The map was not opened. " + (Object.values(res.layers).find(function (x) { return x.firstError; }) || {}).firstError, "error");
       status("Generated " + res.total.toLocaleString() + " records: " + res.spatialRecords.toLocaleString() + " spatial features plus " + res.tableRecords.toLocaleString() + " related table rows. Opening " + res.firstIncidentId + " on the map...", "ok");
       localStorage.setItem("sar.synthetic.lastIncident", res.firstIncidentId);
-      setTimeout(function () { location.href = "./operations.html?incident=" + encodeURIComponent(res.firstIncidentId) + "&autoload=1"; }, 700);
+      setTimeout(function () { var next = "./operations.html?incident=" + encodeURIComponent(res.firstIncidentId) + "&autoload=1"; location.href = window.TeamsGate ? TeamsGate.withAuthParams(next) : next; }, 700);
     });
   };
   $("synDelete").onclick = function () {

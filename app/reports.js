@@ -18,7 +18,7 @@
   function date(v) { if (empty(v)) return "Not recorded"; var d = new Date(v); return isNaN(d) ? String(v) : d.toLocaleString(); }
   function value(el) { if (el.tagName === "SELECT") return el.value ? (el.selectedOptions[0] && el.selectedOptions[0].text || el.value) : ""; return el.value || ""; }
   function fieldLabel(el) { var l = el.id && document.querySelector('label[for="' + el.id + '"]') || el.closest("label"); return l ? Array.from(l.childNodes).filter(function (n) { return n.nodeType === 3; }).map(function (n) { return n.textContent.trim(); }).join(" ") || el.id : el.id || "Field"; }
-  function amd(modules) { return new Promise(function (resolve, reject) { if (typeof window.require !== "function") return reject(new Error("ArcGIS Maps SDK is unavailable.")); window.require(modules, function () { resolve(Array.from(arguments)); }, reject); }); }
+  function amd(modules) { if (!window.SARArcGIS) return Promise.reject(new Error("ArcGIS Maps SDK is unavailable.")); return window.SARArcGIS.load(modules.map(function (name) { return name.replace(/^esri\//, "@arcgis/core/") + ".js"; })); }
   function loadPdf() {
     if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
     return new Promise(function (resolve, reject) { var oldDefine = window.define; window.define = undefined; var script = document.createElement("script"); script.src = JSPDF; script.onload = function () { window.define = oldDefine; window.jspdf && window.jspdf.jsPDF ? resolve(window.jspdf.jsPDF) : reject(new Error("PDF library did not initialize.")); }; script.onerror = function () { window.define = oldDefine; reject(new Error("Could not load the PDF library.")); }; document.head.appendChild(script); });
